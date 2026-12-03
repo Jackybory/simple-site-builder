@@ -10,6 +10,7 @@ type ShopSearch = {
   item?: string;
   club?: string;
   category?: string;
+  q?: string;
 };
 
 export const Route = createFileRoute("/shop")({
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/shop")({
     item: typeof search.item === "string" ? search.item : undefined,
     club: typeof search.club === "string" ? search.club : undefined,
     category: typeof search.category === "string" ? search.category : undefined,
+    q: typeof search.q === "string" ? search.q : undefined,
   }),
   head: ({ search }) => {
     const item = search?.item ? listings.find((l) => l.id === search.item) : undefined;
@@ -58,13 +60,10 @@ const sortOptions = [
 
 type SortOption = (typeof sortOptions)[number]["value"];
 
-const fieldClass =
-  "w-full rounded-xl border border-input/80 bg-card px-4 py-3 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20";
-
 function Shop() {
-  const { item: selectedId, club: searchClub, category: searchCategory } = Route.useSearch();
+  const { item: selectedId, club: searchClub, category: searchCategory, q: searchQ } = Route.useSearch();
   const navigate = useNavigate({ from: "/shop" });
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(searchQ ?? "");
   const [club, setClub] = useState(searchClub && clubs.includes(searchClub) ? searchClub : "All");
   const [category, setCategory] = useState(
     searchCategory && categories.includes(searchCategory) ? searchCategory : "All"
@@ -75,6 +74,10 @@ function Shop() {
   const [offerAmount, setOfferAmount] = useState("");
   const [zoomed, setZoomed] = useState(false);
   const [showSold, setShowSold] = useState(true);
+
+  useEffect(() => {
+    setSearch(searchQ ?? "");
+  }, [searchQ]);
 
   useEffect(() => {
     setClub(searchClub && clubs.includes(searchClub) ? searchClub : "All");
@@ -578,181 +581,188 @@ function Shop() {
   }
 
   /* -------------------------------------------------------------
-     DEFAULT CATALOG VIEW (when no item is selected)
+     DEFAULT CATALOG VIEW (CFS-style sidebar + retail grid)
      ------------------------------------------------------------- */
   return (
-    <section className="mx-auto max-w-6xl px-5 pt-14 md:pt-20">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <section className="mx-auto max-w-7xl px-4 pt-8 pb-20 sm:px-6 md:pt-12">
+      {/* Top Title & Sort Bar */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div>
-          <p className="eyebrow">The Vault</p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-6xl md:text-7xl">
-            Every piece, authenticated.
+          <p className="text-xs font-bold tracking-wider text-primary uppercase">
+            Authenticated Stock
+          </p>
+          <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-5xl">
+            {club !== "All" ? club : category !== "All" ? `${category}s` : "All Memorabilia"}
           </h1>
-          <p className="mt-3 max-w-xl text-base text-muted-foreground md:text-lg">
-            Signed and match-worn Premier League memorabilia. Browse museum-grade pieces with verified provenance.
+          <p className="mt-1 text-xs text-muted-foreground sm:text-sm" aria-live="polite">
+            Showing {shown.length} of {listings.length} authenticated pieces
           </p>
         </div>
 
-        {/* Currency Switcher */}
-        <div className="flex items-center gap-1.5 rounded-full border border-border/80 bg-card p-1 shadow-sm">
-          <span className="pl-3 pr-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
-            Currency
-          </span>
-          {currencies.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setCurrency(c)}
-              className={cn(
-                "rounded-full px-3 py-1 text-xs font-bold transition-all",
-                currency === c
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Filter & Search Bar */}
-      <div className="mt-10 grid gap-4 md:grid-cols-[1fr_auto]">
-        <label className="block">
-          <span className="mb-2 block text-xs font-bold tracking-wider text-muted-foreground uppercase">
-            Search The Locker
-          </span>
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by player, club, shirt or reference (e.g. Haaland, LL-2006)..."
-            className={fieldClass}
-          />
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-xs font-bold tracking-wider text-muted-foreground uppercase">
-            Sort by
-          </span>
+        <div className="flex flex-wrap items-center gap-3">
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortOption)}
-            className={fieldClass}
+            aria-label="Sort products"
+            className="rounded-md border border-input bg-card px-3 py-2 text-xs font-semibold outline-none focus:border-primary"
           >
             {sortOptions.map((o) => (
               <option key={o.value} value={o.value}>
-                {o.label}
+                Sort: {o.label}
               </option>
             ))}
           </select>
-        </label>
-      </div>
 
-      {/* Club Filter Pills */}
-      <div className="mt-6">
-        <span className="mb-2 block text-xs font-bold tracking-wider text-muted-foreground uppercase">
-          Club
-        </span>
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by club">
-          {clubs.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setClub(c)}
-              aria-pressed={club === c}
-              className={cn(
-                "rounded-full border px-4 py-1.5 text-xs font-bold tracking-wide transition-all",
-                club === c
-                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                  : "border-border/80 bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
-              )}
-            >
-              {c}
-            </button>
-          ))}
+          <div className="flex items-center rounded-md border border-border bg-card p-0.5 text-xs font-bold">
+            {currencies.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCurrency(c)}
+                className={cn(
+                  "rounded px-2.5 py-1 transition-colors",
+                  currency === c
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Category Pills */}
-      <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
-        {categories.map((c) => (
-          <button
-            key={c}
-            type="button"
-            onClick={() => setCategory(c)}
-            aria-pressed={category === c}
-            className={cn(
-              "rounded-full border px-3.5 py-1 text-xs font-medium transition-colors",
-              category === c
-                ? "border-primary/50 bg-primary/10 font-semibold text-primary"
-                : "border-border/60 bg-card/60 text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
+      {/* Main 2-Column Storefront: Left Faceted Sidebar + Right Product Grid */}
+      <div className="mt-6 grid gap-8 lg:grid-cols-[240px_1fr]">
+        {/* Left Sidebar Filters */}
+        <aside className="space-y-6 lg:border-r lg:border-border lg:pr-6">
+          <div>
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-bold tracking-wider text-foreground uppercase">
+                Keyword Search
+              </span>
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Player, club or ref..."
+                className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs outline-none focus:border-primary"
+              />
+            </label>
+          </div>
 
-      {/* Filter Status */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-border/40 pb-4">
-        <p className="text-xs font-bold tracking-wider text-muted-foreground uppercase" aria-live="polite">
-          Showing {shown.length} of {listings.length} authenticated items
-        </p>
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => setShowSold((s) => !s)}
-            className="text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {showSold ? "Hide sold archive" : "Show sold archive"}
-          </button>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="text-xs font-bold text-primary hover:underline"
-            >
-              Reset all filters
-            </button>
+          {/* Category Filter */}
+          <div>
+            <h2 className="font-sans text-xs font-bold tracking-wider text-foreground uppercase">
+              Category
+            </h2>
+            <div className="mt-2.5 flex flex-wrap gap-1.5 lg:flex-col lg:gap-1" role="group" aria-label="Filter by category">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setCategory(c)}
+                  aria-pressed={category === c}
+                  className={cn(
+                    "rounded px-2.5 py-1.5 text-left text-xs font-semibold transition-colors",
+                    category === c
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  )}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Club Filter */}
+          <div>
+            <h2 className="font-sans text-xs font-bold tracking-wider text-foreground uppercase">
+              Club / Team
+            </h2>
+            <div className="mt-2.5 flex flex-wrap gap-1.5 lg:flex-col lg:gap-1" role="group" aria-label="Filter by club">
+              {clubs.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setClub(c)}
+                  aria-pressed={club === c}
+                  className={cn(
+                    "rounded px-2.5 py-1.5 text-left text-xs font-semibold transition-colors",
+                    club === c
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  )}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Availability */}
+          <div className="border-t border-border pt-4">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-foreground">
+              <input
+                type="checkbox"
+                checked={showSold}
+                onChange={(e) => setShowSold(e.target.checked)}
+                className="accent-primary"
+              />
+              Include Sold Archive
+            </label>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-3 text-xs font-bold text-primary hover:underline"
+              >
+                Reset all filters
+              </button>
+            )}
+          </div>
+        </aside>
+
+        {/* Right Product Grid */}
+        <div>
+          {shown.length > 0 ? (
+            <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+              {shown.map((l) => (
+                <ListingCard key={l.id} item={l} currency={currency} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-lg border border-dashed border-border bg-card p-12 text-center">
+              <h2 className="text-2xl font-bold">No pieces match your search</h2>
+              <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+                Looking for a specific player or match-worn shirt? Our London acquisitions desk sources pieces on request.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Link
+                  to="/contact"
+                  search={{
+                    subject: `Sourcing Request: ${
+                      search.trim() || [club !== "All" ? club : "", category !== "All" ? category : ""].filter(Boolean).join(" ") || "Custom Piece"
+                    }`,
+                  }}
+                  className="rounded-md bg-primary px-5 py-2.5 text-xs font-bold tracking-wider text-primary-foreground uppercase transition-opacity hover:opacity-90"
+                >
+                  Request Us to Source It
+                </Link>
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="rounded-md border border-border bg-secondary px-5 py-2.5 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:bg-secondary/70"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            </div>
           )}
         </div>
       </div>
-
-      {/* Grid */}
-      {shown.length > 0 ? (
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {shown.map((l) => (
-            <ListingCard key={l.id} item={l} currency={currency} />
-          ))}
-        </div>
-      ) : (
-        <div className="mt-12 rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center">
-          <h2 className="text-2xl font-bold">No pieces match your search</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            Looking for a specific player, match-worn shirt, or fight glove? Our London acquisitions desk sources pieces on request.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/contact"
-              search={{
-                subject: `Sourcing Request: ${
-                  search.trim() || [club !== "All" ? club : "", category !== "All" ? category : ""].filter(Boolean).join(" ") || "Custom Piece"
-                }`,
-              }}
-              className="rounded-full bg-primary px-6 py-2.5 text-xs font-bold tracking-wider text-primary-foreground uppercase transition-opacity hover:opacity-90"
-            >
-              Request Us to Source It
-            </Link>
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="rounded-full border border-border bg-card px-6 py-2.5 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:bg-secondary"
-            >
-              Reset Filters
-            </button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
