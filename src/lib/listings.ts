@@ -1,3 +1,4 @@
+import { site } from "@/lib/site";
 import jersey from "@/assets/item-jersey.jpg";
 import card from "@/assets/item-card.jpg";
 import football from "@/assets/item-football.jpg";
@@ -247,5 +248,5 @@ export const getWhatsAppUrl = (item: Listing, customOffer?: number, currency: Cu
   const msg = encodeURIComponent(
     `Hello Legacy Locker! I am inquiring about "${item.title}" (Ref: ${item.reference}, listed at ${formatPrice(item.price, currency)})${offerText}. Is this still available?`
   );
-  return `https://wa.me/442079460000?text=${msg}`;
+  return `https://wa.me/${site.whatsappNumber}?text=${msg}`;
 };

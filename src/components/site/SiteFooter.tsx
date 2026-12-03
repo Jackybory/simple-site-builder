@@ -28,10 +28,10 @@ export function SiteFooter() {
             Collection & Archives
           </h3>
           <div className="mt-4 flex flex-col gap-2.5 text-field-foreground/80">
-            <Link to="/shop" className="hover:text-accent transition-colors">Browse The Vault</Link>
-            <Link to="/shop" search={{ item: undefined }} className="hover:text-accent transition-colors">Premier League Shirts</Link>
-            <Link to="/shop" search={{ item: undefined }} className="hover:text-accent transition-colors">Squad Match Balls</Link>
-            <Link to="/shop" search={{ item: undefined }} className="hover:text-accent transition-colors">Graded Trading Cards</Link>
+            <Link to="/shop" search={{}} className="hover:text-accent transition-colors">Browse The Vault</Link>
+            <Link to="/shop" search={{ category: "Shirt" }} className="hover:text-accent transition-colors">Premier League Shirts</Link>
+            <Link to="/shop" search={{ category: "Football" }} className="hover:text-accent transition-colors">Squad Match Balls</Link>
+            <Link to="/shop" search={{ category: "Trading card" }} className="hover:text-accent transition-colors">Graded Trading Cards</Link>
           </div>
         </div>
 

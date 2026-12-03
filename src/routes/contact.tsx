@@ -34,7 +34,7 @@ type FormState = {
 type Errors = Partial<Record<"name" | "email" | "message", string>>;
 
 const inputClass =
-  "w-full rounded-md border border-input bg-card px-4 py-3 text-base outline-none focus:border-primary focus:ring-2 focus:ring-ring";
+  "w-full rounded-xl border border-input/80 bg-card px-4 py-3 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 function Contact() {
   const { subject } = Route.useSearch();
@@ -61,40 +61,46 @@ function Contact() {
     setReady(Object.keys(next).length === 0);
   };
 
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(`${form.interest} — ${form.name}`)}&body=${encodeURIComponent(
-    [
-      form.message,
-      "",
-      `Name: ${form.name}`,
-      `Email: ${form.email}`,
-      form.phone ? `Phone: ${form.phone}` : "",
-      form.photoUrl ? `Photos: ${form.photoUrl}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n"),
-  )}`;
+  const summaryLines = [
+    form.message,
+    "",
+    `Name: ${form.name}`,
+    `Email: ${form.email}`,
+    form.phone ? `Phone: ${form.phone}` : "",
+    form.photoUrl ? `Photos: ${form.photoUrl}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(`${form.interest} — ${form.name}`)}&body=${encodeURIComponent(summaryLines)}`;
+  const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(`${form.interest} — ${form.name}\n\n${summaryLines}`)}`;
 
   return (
     <section className="mx-auto max-w-6xl px-5 pt-14 md:pt-20">
-      <p className="eyebrow">Get in touch</p>
-      <h1 className="mt-3 text-4xl font-extrabold sm:text-6xl md:text-7xl">Buying or selling? Let's talk.</h1>
-      <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-        Ask about an item in the shop, or tell us about a piece you'd like to sell. We reply within one business day.
+      <p className="text-xs font-bold tracking-wider text-primary uppercase">London Acquisitions Desk</p>
+      <h1 className="mt-2 text-4xl font-extrabold sm:text-6xl md:text-7xl">Buying or selling? Let's talk.</h1>
+      <p className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">
+        Ask about an item in the vault, or tell us about a piece you'd like to consign. We reply within one business day.
       </p>
 
       <div className="mt-12 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div className="rounded-lg border-2 border-border bg-card p-6 sm:p-8">
+        <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
           {ready ? (
-            <div className="rounded-lg border border-primary/40 bg-primary/10 p-6">
-              <h2 className="text-3xl font-bold">One last step</h2>
-              <p className="mt-3 text-muted-foreground">
-                Thanks, {form.name.split(" ")[0]}. Your enquiry is ready. Press the button to open it in your email app and send it to {site.email}.
+            <div className="rounded-xl border border-primary/30 bg-primary/5 p-6">
+              <h2 className="text-3xl font-bold">Ready to send</h2>
+              <p className="mt-3 text-sm text-muted-foreground">
+                Thanks, {form.name.split(" ")[0]}. Choose how you'd like to send your enquiry to {site.name}:
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button asChild variant="hero" size="lg">
+                  <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                    Send via WhatsApp
+                  </a>
+                </Button>
+                <Button asChild variant="outline" size="lg">
                   <a href={mailto}>Send by email</a>
                 </Button>
-                <Button type="button" variant="outline" size="lg" onClick={() => setReady(false)}>
+                <Button type="button" variant="ghost" size="lg" onClick={() => setReady(false)}>
                   Edit enquiry
                 </Button>
               </div>
@@ -171,7 +177,7 @@ function Contact() {
         </div>
 
         <div className="space-y-6">
-          <div className="rounded-lg bg-field p-7 text-field-foreground">
+          <div className="rounded-2xl bg-field p-7 text-field-foreground shadow-sm">
             <h2 className="text-3xl font-bold">Reach us</h2>
             <div className="mt-6 flex flex-col gap-3">
               <Button asChild variant="gold" size="lg">
@@ -183,7 +189,7 @@ function Contact() {
             </div>
           </div>
 
-          <div className="rounded-lg border-2 border-border bg-card p-7">
+          <div className="rounded-2xl border border-border/80 bg-card p-7 shadow-sm">
             <h2 className="text-3xl font-bold">Hours</h2>
             <dl className="mt-5 space-y-3">
               {site.hours.map((h) => (
@@ -195,7 +201,7 @@ function Contact() {
             </dl>
           </div>
 
-          <div className="rounded-lg border-2 border-border bg-card p-7">
+          <div className="rounded-2xl border border-border/80 bg-card p-7 shadow-sm">
             <h2 className="text-3xl font-bold">Showroom</h2>
             <p className="mt-5">{site.address.line1}</p>
             <p>{site.address.line2}</p>

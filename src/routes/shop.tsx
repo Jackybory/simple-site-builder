@@ -1,13 +1,22 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ListingCard } from "@/components/site/ListingCard";
 import { listings, formatPrice, getWhatsAppUrl, type Currency } from "@/lib/listings";
+import { useCurrency } from "@/lib/use-currency";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
+type ShopSearch = {
+  item?: string;
+  club?: string;
+  category?: string;
+};
+
 export const Route = createFileRoute("/shop")({
-  validateSearch: (search: Record<string, unknown>): { item?: string } => ({
+  validateSearch: (search: Record<string, unknown>): ShopSearch => ({
     item: typeof search.item === "string" ? search.item : undefined,
+    club: typeof search.club === "string" ? search.club : undefined,
+    category: typeof search.category === "string" ? search.category : undefined,
   }),
   head: ({ search }) => {
     const item = search?.item ? listings.find((l) => l.id === search.item) : undefined;
@@ -53,15 +62,35 @@ const fieldClass =
   "w-full rounded-xl border border-input/80 bg-card px-4 py-3 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 function Shop() {
-  const { item: selectedId } = Route.useSearch();
+  const { item: selectedId, club: searchClub, category: searchCategory } = Route.useSearch();
   const navigate = useNavigate({ from: "/shop" });
   const [search, setSearch] = useState("");
-  const [club, setClub] = useState("All");
-  const [category, setCategory] = useState("All");
+  const [club, setClub] = useState(searchClub && clubs.includes(searchClub) ? searchClub : "All");
+  const [category, setCategory] = useState(
+    searchCategory && categories.includes(searchCategory) ? searchCategory : "All"
+  );
   const [sort, setSort] = useState<SortOption>("featured");
-  const [currency, setCurrency] = useState<Currency>("GBP");
+  const [currency, setCurrency] = useCurrency();
   const [offerMode, setOfferMode] = useState(false);
   const [offerAmount, setOfferAmount] = useState("");
+  const [zoomed, setZoomed] = useState(false);
+
+  useEffect(() => {
+    setClub(searchClub && clubs.includes(searchClub) ? searchClub : "All");
+  }, [searchClub]);
+
+  useEffect(() => {
+    setCategory(searchCategory && categories.includes(searchCategory) ? searchCategory : "All");
+  }, [searchCategory]);
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomed(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoomed]);
 
   const selected = listings.find((l) => l.id === selectedId) ?? null;
 
@@ -99,11 +128,13 @@ function Shop() {
     setCategory("All");
     setSort("featured");
     setCurrency("GBP");
+    navigate({ search: {} });
   };
 
   const closeDetail = () => {
     setOfferMode(false);
     setOfferAmount("");
+    setZoomed(false);
     navigate({ search: {} });
   };
 
@@ -190,13 +221,46 @@ function Shop() {
               </div>
 
               {/* Centerpiece Image Showcase */}
-              <div className="relative flex min-h-[360px] items-center justify-center py-8 sm:min-h-[460px]">
+              <button
+                type="button"
+                onClick={() => setZoomed(true)}
+                aria-label={`Inspect ${selected.title} full screen`}
+                className="group relative flex min-h-[360px] w-full cursor-zoom-in items-center justify-center py-8 sm:min-h-[460px]"
+              >
                 <img
                   src={selected.image}
                   alt={selected.title}
-                  className="max-h-[460px] w-auto max-w-full object-contain filter drop-shadow-[0_25px_40px_rgba(0,0,0,0.75)] transition-transform duration-500 hover:scale-[1.02]"
+                  className="max-h-[460px] w-auto max-w-full object-contain filter drop-shadow-[0_25px_40px_rgba(0,0,0,0.75)] transition-transform duration-500 group-hover:scale-[1.03]"
                 />
-              </div>
+                <span className="absolute right-3 bottom-3 rounded-full border border-white/20 bg-black/60 px-3 py-1 text-[0.7rem] font-semibold text-white/90 backdrop-blur-md transition-opacity group-hover:bg-black/80">
+                  Click to zoom
+                </span>
+              </button>
+
+              {zoomed && (
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={`${selected.title} full-screen view`}
+                  onClick={() => setZoomed(false)}
+                  className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/90 p-4 backdrop-blur-sm sm:p-8"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setZoomed(false)}
+                    aria-label="Close zoom view"
+                    className="fixed top-5 right-5 grid size-10 place-items-center rounded-full border border-white/20 bg-black/70 text-sm font-bold text-white transition-colors hover:bg-white hover:text-black"
+                  >
+                    ✕
+                  </button>
+                  <img
+                    src={selected.image}
+                    alt={selected.title}
+                    onClick={(e) => e.stopPropagation()}
+                    className="max-h-[90vh] max-w-[92vw] cursor-default rounded-xl object-contain shadow-2xl"
+                  />
+                </div>
+              )}
 
               {/* Frame Footer Bar */}
               <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-white/60">

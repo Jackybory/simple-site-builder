@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ListingCard } from "@/components/site/ListingCard";
 import { listings, type Currency } from "@/lib/listings";
+import { useCurrency } from "@/lib/use-currency";
 import { site } from "@/lib/site";
 import heroImage from "@/assets/memorabilia-hero.jpg";
 
@@ -67,7 +67,7 @@ const guarantees = [
 ];
 
 function Index() {
-  const [currency, setCurrency] = useState<Currency>("GBP");
+  const [currency, setCurrency] = useCurrency();
 
   return (
     <>
@@ -84,7 +84,7 @@ function Index() {
           <div className="max-w-2xl animate-rise">
             <div className="flex items-center gap-2.5 text-xs font-semibold tracking-wide text-accent">
               <span className="size-2 rounded-full bg-accent" />
-              <span>Premier League & Championship Boxing Archives</span>
+              <span>Premier League Memorabilia Archives</span>
             </div>
 
             <h1 className="mt-4 text-5xl font-extrabold tracking-tight sm:text-6xl md:text-8xl">
@@ -115,7 +115,7 @@ function Index() {
                   <Link
                     key={club}
                     to="/shop"
-                    search={{ item: undefined }}
+                    search={{ club }}
                     className="rounded-full bg-field-foreground/10 px-3.5 py-1 text-xs font-semibold text-field-foreground transition-all hover:bg-field-foreground/20 hover:text-white"
                   >
                     {club}
