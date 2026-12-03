@@ -68,6 +68,19 @@ export function SiteFooter() {
             <p className="text-[0.7rem] text-accent/90 pt-1">
               WhatsApp Concierge: Available 7 days/week
             </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              {site.socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-field-foreground/80 underline-offset-4 hover:text-accent hover:underline"
+                >
+                  {s.label}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>

@@ -10,6 +10,10 @@ export const site = {
   phoneHref: "tel:+442079460000",
   whatsappNumber: "442079460000",
   email: "hello@legacylocker.com",
+  socials: [
+    { label: "Instagram", href: "https://instagram.com/legacylocker" },
+    { label: "X", href: "https://x.com/legacylocker" },
+  ],
   hours: [
     { days: "Monday – Friday", time: "9:00 am – 6:00 pm" },
     { days: "Saturday", time: "10:00 am – 4:00 pm" },
