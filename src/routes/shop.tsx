@@ -144,100 +144,75 @@ function Shop() {
   };
 
   /* -------------------------------------------------------------
-     DEDICATED FULL-PAGE PRODUCT SHOWCASE (when an item is selected)
+     CLASSIC FOOTBALL SHIRTS STYLE PRODUCT DETAIL PAGE
      ------------------------------------------------------------- */
   if (selected) {
     return (
-      <div className="mx-auto max-w-6xl px-5 pt-8 pb-24 md:pt-12">
-        {/* Navigation & Header Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/50 pb-5">
-          <div className="flex items-center gap-3">
+      <div className="mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6 md:pt-8">
+        {/* Breadcrumb & Back Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <button
               type="button"
               onClick={closeDetail}
-              className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-4 py-2 text-xs font-bold text-foreground shadow-sm transition-all hover:border-primary/40 hover:bg-secondary"
+              className="mr-2 inline-flex items-center gap-1.5 rounded border border-border bg-card px-3 py-1.5 text-xs font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
             >
-              <span aria-hidden="true">←</span> Back to Vault
+              ← Back to Stock
             </button>
-            <nav aria-label="Breadcrumb" className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
-              <Link to="/shop" search={{}} className="transition-colors hover:text-primary">
-                Vault
-              </Link>
-              <span>/</span>
-              <span>{selected.club}</span>
-              <span>/</span>
-              <span className="max-w-[200px] truncate font-semibold text-foreground md:max-w-xs">
-                {selected.title}
-              </span>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {/* Currency Switcher */}
-            <div className="flex items-center gap-1 rounded-full border border-border/80 bg-card p-1 shadow-sm">
-              <span className="pl-2.5 pr-1 text-[0.65rem] font-bold uppercase tracking-wider text-muted-foreground">
-                Currency
-              </span>
-              {currencies.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCurrency(c)}
-                  className={cn(
-                    "rounded-full px-2.5 py-0.5 text-xs font-bold transition-all",
-                    currency === c
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-            <span className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs font-bold text-muted-foreground">
-              REF: {selected.reference}
+            <Link to="/shop" search={{}} className="hover:text-primary">
+              All Stock
+            </Link>
+            <span>/</span>
+            <Link to="/shop" search={{ category: selected.category }} className="hover:text-primary">
+              {selected.category}
+            </Link>
+            <span>/</span>
+            <Link to="/shop" search={{ club: selected.club }} className="hover:text-primary">
+              {selected.club}
+            </Link>
+            <span className="hidden sm:inline">/</span>
+            <span className="hidden max-w-xs truncate font-semibold text-foreground sm:inline">
+              {selected.title}
             </span>
-          </div>
+          </nav>
+
+          <span className="font-mono text-xs font-bold text-muted-foreground">
+            SKU: {selected.reference}
+          </span>
         </div>
 
-        {/* Main 2-Column Product Showcase */}
-        <div className="mt-8 grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column: Visual Showcase & Specifications */}
+        {/* Main 2-Column Retail PDP */}
+        <div className="mt-6 grid items-start gap-8 lg:grid-cols-12">
+          {/* Left Column: Studio Gallery & Product Specifications */}
           <div className="space-y-6 lg:col-span-7">
-            {/* Museum Showcase Frame */}
-            <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-stone-950 via-neutral-900 to-stone-950 p-6 shadow-2xl sm:p-10">
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.06)_0%,transparent_75%)]" />
-
-              {/* Floating Badges */}
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap gap-2">
-                  {selected.tag && (
-                    <span className="rounded-full bg-primary px-3.5 py-1 text-xs font-bold tracking-wide text-primary-foreground shadow-md">
-                      {selected.tag}
-                    </span>
-                  )}
-                  <span className="rounded-full border border-white/20 bg-black/60 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur-md">
-                    Verified Authentic
+            <div className="relative overflow-hidden rounded-lg border border-border bg-secondary/40 p-4 sm:p-8">
+              <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1.5">
+                {selected.sold ? (
+                  <span className="rounded bg-stone-900 px-2.5 py-1 text-[0.68rem] font-bold tracking-wider text-white uppercase">
+                    Sold Archive
                   </span>
-                </div>
-                <span className="text-xs font-semibold tracking-wider text-white/50 uppercase">
-                  1 of 1 Vault Item
+                ) : selected.tag ? (
+                  <span className="rounded bg-primary px-2.5 py-1 text-[0.68rem] font-bold tracking-wider text-primary-foreground uppercase">
+                    {selected.tag}
+                  </span>
+                ) : null}
+                <span className="rounded border border-border bg-card/95 px-2.5 py-1 text-[0.68rem] font-bold text-foreground">
+                  100% Authentic
                 </span>
               </div>
 
-              {/* Centerpiece Image Showcase */}
               <button
                 type="button"
                 onClick={() => setZoomed(true)}
                 aria-label={`Inspect ${selected.title} full screen`}
-                className="group relative flex min-h-[360px] w-full cursor-zoom-in items-center justify-center py-8 sm:min-h-[460px]"
+                className="group relative flex min-h-[340px] w-full cursor-zoom-in items-center justify-center sm:min-h-[460px]"
               >
                 <img
                   src={selected.image}
                   alt={selected.title}
-                  className="max-h-[460px] w-auto max-w-full object-contain filter drop-shadow-[0_25px_40px_rgba(0,0,0,0.75)] transition-transform duration-500 group-hover:scale-[1.03]"
+                  className="max-h-[460px] w-auto max-w-full rounded object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                 />
-                <span className="absolute right-3 bottom-3 rounded-full border border-white/20 bg-black/60 px-3 py-1 text-[0.7rem] font-semibold text-white/90 backdrop-blur-md transition-opacity group-hover:bg-black/80">
+                <span className="absolute right-2 bottom-2 rounded border border-border bg-card/90 px-2.5 py-1 text-[0.68rem] font-bold text-foreground shadow-xs">
                   Click to zoom
                 </span>
               </button>
@@ -262,157 +237,124 @@ function Shop() {
                     src={selected.image}
                     alt={selected.title}
                     onClick={(e) => e.stopPropagation()}
-                    className="max-h-[90vh] max-w-[92vw] cursor-default rounded-xl object-contain shadow-2xl"
+                    className="max-h-[90vh] max-w-[92vw] cursor-default rounded object-contain shadow-2xl"
                   />
                 </div>
               )}
-
-              {/* Frame Footer Bar */}
-              <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-white/60">
-                <span className="flex items-center gap-2">
-                  <span className="inline-block size-2 rounded-full bg-emerald-400" />
-                  Museum Archival Conservation Standard
-                </span>
-                <span>Physical Display Mount Included</span>
-              </div>
             </div>
 
-            {/* Authenticity Certificate Card */}
-            <div className="rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/5 via-card to-card p-6 shadow-sm">
-              <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="text-2xl" aria-hidden="true">🛡️</span>
-                  <div>
-                    <h3 className="text-sm font-bold text-foreground">Official Certificate of Authenticity (COA)</h3>
-                    <p className="text-xs text-muted-foreground">Certified Sports Memorabilia Provenance Dossier</p>
-                  </div>
-                </div>
-                <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[0.68rem] font-bold tracking-wider text-primary uppercase">
-                  Authenticated
-                </span>
-              </div>
+            {/* Product Details & Specification Table */}
+            <div className="rounded-lg border border-border bg-card p-6">
+              <h2 className="font-sans text-sm font-extrabold tracking-wider text-foreground uppercase">
+                Product Details & Provenance
+              </h2>
+              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                {selected.description}
+              </p>
 
-              <div className="mt-4 space-y-3 text-xs">
-                <div className="rounded-xl border border-border/70 bg-secondary/40 p-4">
-                  <p className="font-semibold text-foreground">
-                    {selected.coa || selected.authentication}
-                  </p>
-                  <p className="mt-1 text-muted-foreground">
-                    {selected.provenance}
-                  </p>
-                </div>
-                <p className="leading-relaxed text-muted-foreground">
-                  Every piece in the Legacy Locker vault is individually verified by independent certified sports memorabilia authenticators. Backed by our lifetime 100% money-back authenticity guarantee.
-                </p>
-              </div>
-            </div>
-
-            {/* Specifications & Inclusions Grid */}
-            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
-              <h3 className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                Piece Specifications & Inclusions
-              </h3>
-              <dl className="mt-4 divide-y divide-border/40 text-xs">
-                <div className="flex justify-between py-2.5">
-                  <dt className="font-bold text-muted-foreground">Club / Association</dt>
+              <dl className="mt-5 divide-y divide-border border-t border-border text-xs">
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-bold text-muted-foreground">Club / Team</dt>
                   <dd className="font-semibold text-foreground">{selected.club}</dd>
                 </div>
-                <div className="flex justify-between py-2.5">
-                  <dt className="font-bold text-muted-foreground">Memorabilia Type</dt>
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-bold text-muted-foreground">Category</dt>
                   <dd className="font-semibold text-foreground">{selected.category}</dd>
                 </div>
-                <div className="flex justify-between py-2.5">
-                  <dt className="font-bold text-muted-foreground">Condition Rating</dt>
-                  <dd className="font-semibold text-foreground">{selected.condition}</dd>
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-bold text-muted-foreground">Condition</dt>
+                  <dd className="text-right font-semibold text-foreground">{selected.condition}</dd>
                 </div>
-                <div className="flex justify-between py-2.5">
-                  <dt className="font-bold text-muted-foreground">Display Mounting</dt>
-                  <dd className="max-w-xs text-right font-semibold text-foreground">
-                    {selected.category === "Football"
-                      ? "Custom acrylic display case with engraved brass plaque"
-                      : selected.category === "Shirt"
-                      ? "Museum-grade timber presentation frame with UV-filtering glass"
-                      : "Beckett Gem Mint 10 tamper-proof protective acrylic slab"}
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-bold text-muted-foreground">Authentication (COA)</dt>
+                  <dd className="text-right font-semibold text-foreground">
+                    {selected.coa || selected.authentication}
                   </dd>
                 </div>
-                <div className="flex justify-between py-2.5">
-                  <dt className="font-bold text-muted-foreground">Vault Reference ID</dt>
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-bold text-muted-foreground">Display & Mounting</dt>
+                  <dd className="text-right font-semibold text-foreground">
+                    {selected.category === "Football"
+                      ? "Acrylic display case with engraved plaque"
+                      : selected.category === "Shirt"
+                      ? "Framed with UV-protective glazing"
+                      : "Beckett Gem Mint 10 protective slab"}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-bold text-muted-foreground">Reference / SKU</dt>
                   <dd className="font-mono font-bold text-foreground">{selected.reference}</dd>
                 </div>
-                <div className="flex justify-between py-2.5">
-                  <dt className="font-bold text-muted-foreground">Shipping Logistics</dt>
-                  <dd className="font-semibold text-foreground">{selected.shipping}</dd>
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="font-bold text-muted-foreground">Delivery</dt>
+                  <dd className="text-right font-semibold text-foreground">{selected.shipping}</dd>
                 </div>
               </dl>
             </div>
           </div>
 
-          {/* Right Column: Acquisition & Concierge (Sticky) */}
-          <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-5">
-            {/* Title & Narrative */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold tracking-wider text-primary uppercase">
+          {/* Right Column: Retail Buy & Enquiry Box */}
+          <div className="space-y-5 lg:sticky lg:top-32 lg:col-span-5">
+            <div className="rounded-lg border border-border bg-card p-6">
+              <div className="flex items-center justify-between gap-2">
+                <Link
+                  to="/shop"
+                  search={{ club: selected.club }}
+                  className="text-xs font-bold tracking-wider text-primary uppercase hover:underline"
+                >
                   {selected.club}
-                </span>
-                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                  {selected.category}
-                </span>
+                </Link>
+                {selected.sold ? (
+                  <span className="rounded bg-stone-200 px-2 py-0.5 text-[0.68rem] font-bold text-stone-700 uppercase">
+                    Sold
+                  </span>
+                ) : (
+                  <span className="rounded bg-emerald-100 px-2 py-0.5 text-[0.68rem] font-bold text-emerald-800 uppercase">
+                    In Stock
+                  </span>
+                )}
               </div>
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+
+              <h1 className="mt-2 font-sans text-2xl font-extrabold leading-tight tracking-tight text-foreground normal-case sm:text-3xl">
                 {selected.title}
               </h1>
-              <p className="text-sm font-semibold text-primary">
-                {selected.detail}
-              </p>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {selected.description}
-              </p>
-            </div>
+              <p className="mt-1.5 text-xs font-medium text-muted-foreground">{selected.detail}</p>
 
-            {/* Valuation & Actions Card */}
-            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
-              <div className="flex items-baseline justify-between border-b border-border/40 pb-5">
+              {/* Price & Currency */}
+              <div className="mt-5 flex flex-wrap items-baseline justify-between gap-3 border-y border-border py-4">
                 <div>
-                  <span className="block text-[0.7rem] font-bold tracking-wider text-muted-foreground uppercase">
-                    {selected.sold ? "Historical Sale Value" : "Guaranteed Value"}
-                  </span>
                   <span
                     className={cn(
-                      "font-display text-4xl font-extrabold tracking-tight sm:text-5xl",
+                      "font-display text-4xl font-extrabold tracking-tight",
                       selected.sold ? "text-muted-foreground line-through" : "text-foreground"
                     )}
                   >
                     {formatPrice(selected.price, currency)}
                   </span>
+                  <span className="mt-0.5 block text-[0.7rem] text-muted-foreground">
+                    {selected.sold ? "Historical archive price" : "Includes COA & insured delivery"}
+                  </span>
                 </div>
-                <div className="text-right">
-                  {selected.sold ? (
-                    <>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-                        <span className="size-2 rounded-full bg-stone-400" />
-                        Sold Archive
-                      </span>
-                      <span className="mt-0.5 block text-[0.68rem] text-muted-foreground">
-                        Placed with a collector
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                        <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
-                        Vault Available
-                      </span>
-                      <span className="mt-0.5 block text-[0.68rem] text-muted-foreground">
-                        Ready for immediate dispatch
-                      </span>
-                    </>
-                  )}
+
+                <div className="flex items-center rounded border border-border bg-secondary/50 p-0.5 text-[0.7rem] font-bold">
+                  {currencies.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setCurrency(c)}
+                      className={cn(
+                        "rounded px-2 py-1 transition-colors",
+                        currency === c ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                      )}
+                    >
+                      {c}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="mt-6 space-y-3">
+              {/* Retail Actions */}
+              <div className="mt-5 space-y-2.5">
                 {selected.sold ? (
                   <>
                     <Link
@@ -420,7 +362,7 @@ function Shop() {
                       search={{
                         subject: `Sourcing Request similar to: ${selected.title} (${selected.reference})`,
                       }}
-                      className="flex w-full items-center justify-center rounded-xl bg-primary px-6 py-3.5 text-xs font-bold tracking-wider text-primary-foreground uppercase shadow-md transition-all hover:opacity-90"
+                      className="flex w-full items-center justify-center rounded-md bg-primary px-5 py-3.5 text-xs font-bold tracking-wider text-primary-foreground uppercase transition-opacity hover:opacity-90"
                     >
                       Request Similar Piece
                     </Link>
@@ -428,42 +370,46 @@ function Shop() {
                       href={getWhatsAppUrl(selected, undefined, currency)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-6 py-3 text-xs font-bold text-primary transition-colors hover:bg-primary/20"
+                      className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-secondary px-5 py-3 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:bg-secondary/70"
                     >
-                      <span>💬</span> Ask Concierge to Source Similar
+                      Ask Concierge on WhatsApp
                     </a>
                   </>
                 ) : !offerMode ? (
                   <>
-                    <a
-                      href={`/contact?subject=${encodeURIComponent(`Acquisition Enquiry: ${selected.title} (${selected.reference})`)}`}
-                      className="flex w-full items-center justify-center rounded-xl bg-primary px-6 py-3.5 text-xs font-bold tracking-wider text-primary-foreground uppercase shadow-md transition-all hover:opacity-90 active:scale-[0.99]"
+                    <Link
+                      to="/contact"
+                      search={{
+                        subject: `Acquisition Enquiry: ${selected.title} (${selected.reference})`,
+                      }}
+                      className="flex w-full items-center justify-center rounded-md bg-primary px-5 py-3.5 text-xs font-bold tracking-wider text-primary-foreground uppercase transition-opacity hover:opacity-90"
                     >
-                      Enquire to Acquire Piece
-                    </a>
+                      Enquire / Reserve Item
+                    </Link>
 
-                    <button
-                      type="button"
-                      onClick={() => setOfferMode(true)}
-                      className="flex w-full items-center justify-center rounded-xl border border-border/80 bg-secondary px-6 py-3 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:bg-secondary/70"
-                    >
-                      Make a Private Offer
-                    </button>
-
-                    <a
-                      href={getWhatsAppUrl(selected, undefined, currency)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-6 py-3 text-xs font-bold text-primary transition-colors hover:bg-primary/20"
-                    >
-                      <span>💬</span> Chat with Concierge on WhatsApp
-                    </a>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setOfferMode(true)}
+                        className="rounded-md border border-border bg-secondary px-4 py-2.5 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:bg-secondary/70"
+                      >
+                        Make an Offer
+                      </button>
+                      <a
+                        href={getWhatsAppUrl(selected, undefined, currency)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center rounded-md border border-primary/30 bg-primary/10 px-4 py-2.5 text-xs font-bold tracking-wider text-primary uppercase transition-colors hover:bg-primary/20"
+                      >
+                        WhatsApp
+                      </a>
+                    </div>
                   </>
                 ) : (
-                  <div className="rounded-xl border border-border bg-muted/40 p-4">
+                  <div className="rounded-md border border-border bg-secondary/50 p-4">
                     <div className="flex items-center justify-between">
                       <p className="text-xs font-bold tracking-wider text-foreground uppercase">
-                        Make a Private Offer
+                        Submit Offer ({currency})
                       </p>
                       <button
                         type="button"
@@ -473,16 +419,13 @@ function Shop() {
                         Cancel
                       </button>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Submit your valuation in {currency}. Our acquisitions desk responds to serious collector offers within 2 hours.
-                    </p>
                     <div className="mt-3 flex gap-2">
                       <input
                         type="number"
                         value={offerAmount}
                         onChange={(e) => setOfferAmount(e.target.value)}
-                        placeholder={`Offer in ${currency}...`}
-                        className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none focus:border-primary"
+                        placeholder={`Amount in ${currency}...`}
+                        className="w-full rounded border border-input bg-card px-3 py-2 text-sm outline-none focus:border-primary"
                       />
                       <a
                         href={getWhatsAppUrl(
@@ -492,84 +435,71 @@ function Shop() {
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:opacity-90"
+                        className="whitespace-nowrap rounded bg-primary px-4 py-2 text-xs font-bold text-primary-foreground uppercase hover:opacity-90"
                       >
-                        Send Offer
+                        Send
                       </a>
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Purchase Trust Bullets */}
-              <div className="mt-6 space-y-2 border-t border-border/40 pt-4 text-[0.75rem] text-muted-foreground">
-                <div className="flex items-center gap-2">
+              {/* Retail Checklist */}
+              <ul className="mt-5 space-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
+                <li className="flex items-center gap-2">
                   <span className="font-bold text-primary">✓</span>
-                  <span>Free fully insured worldwide courier shipping</span>
-                </div>
-                <div className="flex items-center gap-2">
+                  100% Authentic Guaranteed — Lifetime Refund Policy
+                </li>
+                <li className="flex items-center gap-2">
                   <span className="font-bold text-primary">✓</span>
-                  <span>Physical display mounting & tamper-proof COA included</span>
-                </div>
-                <div className="flex items-center gap-2">
+                  Official Certificate of Authenticity (COA) Included
+                </li>
+                <li className="flex items-center gap-2">
                   <span className="font-bold text-primary">✓</span>
-                  <span>14-day private inspection period with escrow protection</span>
-                </div>
-              </div>
+                  Insured Tracked Worldwide Delivery
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="font-bold text-primary">✓</span>
+                  14-Day Inspection & Return Window
+                </li>
+              </ul>
             </div>
 
-            {/* Buyer Guarantees Card */}
-            <div className="space-y-3.5 rounded-2xl border border-border/80 bg-card p-5">
-              <h4 className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                Legacy Locker Protections
-              </h4>
-              <div className="space-y-3 text-xs">
-                <div className="flex items-start gap-3">
-                  <span className="text-base" aria-hidden="true">🛡️</span>
-                  <div>
-                    <p className="font-bold text-foreground">100% Lifetime Authenticity Guarantee</p>
-                    <p className="text-[0.72rem] text-muted-foreground">Every piece guaranteed authentic for life with full refund coverage.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="text-base" aria-hidden="true">📦</span>
-                  <div>
-                    <p className="font-bold text-foreground">White-Glove Archival Packaging</p>
-                    <p className="text-[0.72rem] text-muted-foreground">Shipped in custom reinforced foam crates with impact telemetry.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="text-base" aria-hidden="true">🔒</span>
-                  <div>
-                    <p className="font-bold text-foreground">Private Bank Wire & Escrow</p>
-                    <p className="text-[0.72rem] text-muted-foreground">Discreet high-value payment processing with private client discretion.</p>
-                  </div>
-                </div>
+            {/* Verify COA Box */}
+            <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-card p-4 text-xs">
+              <div>
+                <p className="font-bold text-foreground">Certificate Registry</p>
+                <p className="mt-0.5 text-muted-foreground">
+                  {selected.coa || selected.authentication}
+                </p>
               </div>
+              <Link
+                to="/about"
+                className="shrink-0 rounded border border-border bg-secondary px-3 py-1.5 font-bold text-foreground uppercase hover:border-primary hover:text-primary"
+              >
+                Verify COA
+              </Link>
             </div>
           </div>
         </div>
 
-        {/* Related Pieces from the Collection */}
+        {/* Related Products Grid */}
         {relatedItems.length > 0 && (
-          <section className="mt-20 border-t border-border/50 pt-12">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="eyebrow">Curated Selection</p>
-                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                  Related Pieces from the Vault
-                </h2>
-              </div>
+          <section className="mt-14 border-t border-border pt-10">
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                Customers Also Viewed
+              </h2>
               <button
                 type="button"
                 onClick={closeDetail}
-                className="text-xs font-bold text-primary hover:underline"
+                className="text-xs font-bold text-primary uppercase hover:underline"
               >
-                Browse Full Vault Collection →
+                View All Stock →
               </button>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {relatedItems.map((item) => (
                 <ListingCard key={item.id} item={item} currency={currency} />
               ))}
