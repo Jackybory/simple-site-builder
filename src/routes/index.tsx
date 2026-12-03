@@ -67,10 +67,10 @@ function Index() {
       <section className="relative overflow-hidden bg-field text-field-foreground">
         <img
           src={heroImage}
-          alt="Framed signed Premier League football shirts and squad-signed match ball on an acrylic pedestal"
-          className="absolute inset-0 size-full object-cover opacity-75"
+          alt="Three spotlight-lit framed classic football shirts on a crimson gallery wall"
+          className="absolute inset-0 size-full object-cover object-center opacity-95"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-field via-field/75 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-field/90 via-field/45 to-transparent" />
 
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24">
           <div className="max-w-xl animate-rise">
