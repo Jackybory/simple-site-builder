@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ListingCard } from "@/components/site/ListingCard";
-import { listings, formatPrice, getWhatsAppUrl, type Currency } from "@/lib/listings";
+import { CURRENCY_SYMBOLS, listings, formatPrice, getWhatsAppUrl, type Currency } from "@/lib/listings";
 import { useCurrency } from "@/lib/use-currency";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -413,7 +413,7 @@ function Shop() {
                       ✓ Offer submitted
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Your offer of {formatPrice(parseFloat(offerAmount), currency)} for {selected.reference} has been received.
+                      Your offer of {CURRENCY_SYMBOLS[currency]}{parseFloat(offerAmount).toLocaleString()} for {selected.reference} has been received.
                     </p>
                     <button
                       type="button"
