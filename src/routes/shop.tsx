@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ListingCard } from "@/components/site/ListingCard";
-import { CURRENCY_SYMBOLS, listings, formatPrice, getWhatsAppUrl, type Currency } from "@/lib/listings";
+import { CURRENCY_SYMBOLS, listings, formatPrice, type Currency } from "@/lib/listings";
 import { useCurrency } from "@/lib/use-currency";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -368,14 +368,12 @@ function Shop() {
                     >
                       Request Similar Piece
                     </Link>
-                    <a
-                      href={getWhatsAppUrl(selected, undefined, currency)}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
                       className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-secondary px-5 py-3 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:bg-secondary/70"
                     >
                       Ask Concierge on WhatsApp
-                    </a>
+                    </button>
                   </>
                 ) : !offerMode ? (
                   <>
@@ -397,14 +395,12 @@ function Shop() {
                       >
                         Make an Offer
                       </button>
-                      <a
-                        href={getWhatsAppUrl(selected, undefined, currency)}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
                         className="flex items-center justify-center rounded-md border border-primary/30 bg-primary/10 px-4 py-2.5 text-xs font-bold tracking-wider text-primary uppercase transition-colors hover:bg-primary/20"
                       >
                         WhatsApp
-                      </a>
+                      </button>
                     </div>
                   </>
                 ) : offerSubmitted ? (

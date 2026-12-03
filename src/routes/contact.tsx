@@ -73,7 +73,6 @@ function Contact() {
     .join("\n");
 
   const mailto = `mailto:${site.email}?subject=${encodeURIComponent(`${form.interest} — ${form.name}`)}&body=${encodeURIComponent(summaryLines)}`;
-  const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(`${form.interest} — ${form.name}\n\n${summaryLines}`)}`;
 
   return (
     <section className="mx-auto max-w-6xl px-5 pt-14 md:pt-20">
@@ -92,10 +91,8 @@ function Contact() {
                 Thanks, {form.name.split(" ")[0]}. Choose how you'd like to send your enquiry to {site.name}:
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Button asChild variant="hero" size="lg">
-                  <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-                    Send via WhatsApp
-                  </a>
+                <Button type="button" variant="hero" size="lg">
+                  Send via WhatsApp
                 </Button>
                 <Button asChild variant="outline" size="lg">
                   <a href={mailto}>Send by email</a>
