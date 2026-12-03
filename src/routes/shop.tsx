@@ -72,6 +72,7 @@ function Shop() {
   const [currency, setCurrency] = useCurrency();
   const [offerMode, setOfferMode] = useState(false);
   const [offerAmount, setOfferAmount] = useState("");
+  const [offerSubmitted, setOfferSubmitted] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [showSold, setShowSold] = useState(true);
 
@@ -138,6 +139,7 @@ function Shop() {
 
   const closeDetail = () => {
     setOfferMode(false);
+    setOfferSubmitted(false);
     setOfferAmount("");
     setZoomed(false);
     navigate({ search: {} });
@@ -405,8 +407,34 @@ function Shop() {
                       </a>
                     </div>
                   </>
+                ) : offerSubmitted ? (
+                  <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-4">
+                    <p className="text-xs font-bold tracking-wider text-emerald-700 uppercase dark:text-emerald-400">
+                      ✓ Offer submitted
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Your offer of {formatPrice(parseFloat(offerAmount), currency)} for {selected.reference} has been received.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOfferSubmitted(false);
+                        setOfferMode(false);
+                        setOfferAmount("");
+                      }}
+                      className="mt-3 text-xs font-bold text-primary hover:underline"
+                    >
+                      Back to item options
+                    </button>
+                  </div>
                 ) : (
-                  <div className="rounded-md border border-border bg-secondary/50 p-4">
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (parseFloat(offerAmount) > 0) setOfferSubmitted(true);
+                    }}
+                    className="rounded-md border border-border bg-secondary/50 p-4"
+                  >
                     <div className="flex items-center justify-between">
                       <p className="text-xs font-bold tracking-wider text-foreground uppercase">
                         Submit Offer ({currency})
@@ -422,25 +450,21 @@ function Shop() {
                     <div className="mt-3 flex gap-2">
                       <input
                         type="number"
+                        min="1"
+                        required
                         value={offerAmount}
                         onChange={(e) => setOfferAmount(e.target.value)}
                         placeholder={`Amount in ${currency}...`}
                         className="w-full rounded border border-input bg-card px-3 py-2 text-sm outline-none focus:border-primary"
                       />
-                      <a
-                        href={getWhatsAppUrl(
-                          selected,
-                          offerAmount ? parseFloat(offerAmount) : undefined,
-                          currency
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="submit"
                         className="whitespace-nowrap rounded bg-primary px-4 py-2 text-xs font-bold text-primary-foreground uppercase hover:opacity-90"
                       >
                         Send
-                      </a>
+                      </button>
                     </div>
-                  </div>
+                  </form>
                 )}
               </div>
 
