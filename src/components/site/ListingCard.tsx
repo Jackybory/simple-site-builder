@@ -20,14 +20,18 @@ export function ListingCard({
           src={item.image}
           alt={item.title}
           loading="lazy"
-          className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          className={`size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${item.sold ? "opacity-80 grayscale-[20%]" : ""}`}
         />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-          {item.tag && (
+          {item.sold ? (
+            <span className="rounded-full bg-stone-900/90 px-2.5 py-0.5 text-[0.68rem] font-bold text-white shadow-sm backdrop-blur-md">
+              Sold
+            </span>
+          ) : item.tag ? (
             <span className="rounded-full bg-primary/95 px-2.5 py-0.5 text-[0.68rem] font-bold text-primary-foreground shadow-sm backdrop-blur-md">
               {item.tag}
             </span>
-          )}
+          ) : null}
           <span className="rounded-full border border-white/20 bg-black/60 px-2.5 py-0.5 text-[0.68rem] font-semibold text-white/90 shadow-sm backdrop-blur-md">
             Verified
           </span>
@@ -47,9 +51,11 @@ export function ListingCard({
         <div className="mt-auto flex items-center justify-between pt-5 border-t border-border/40">
           <div>
             <span className="text-[0.65rem] uppercase tracking-wider text-muted-foreground block">
-              Investment Valuation
+              {item.sold ? "Archive Price" : "Investment Valuation"}
             </span>
-            <span className="font-display text-2xl font-extrabold tracking-tight text-foreground">
+            <span
+              className={`font-display text-2xl font-extrabold tracking-tight ${item.sold ? "text-muted-foreground line-through" : "text-foreground"}`}
+            >
               {formatPrice(item.price, currency)}
             </span>
           </div>
@@ -58,7 +64,7 @@ export function ListingCard({
             search={{ item: item.id }}
             className="rounded-full bg-secondary px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
           >
-            Inspect Piece
+            {item.sold ? "View Archive" : "Inspect Piece"}
           </Link>
         </div>
       </div>

@@ -185,9 +185,12 @@ function Index() {
         <div className="stitch-divider mt-6" />
 
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {listings.slice(0, 8).map((item) => (
-            <ListingCard key={item.id} item={item} currency={currency} />
-          ))}
+          {listings
+            .filter((item) => !item.sold)
+            .slice(0, 8)
+            .map((item) => (
+              <ListingCard key={item.id} item={item} currency={currency} />
+            ))}
         </div>
       </section>
 

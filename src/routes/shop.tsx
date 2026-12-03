@@ -74,6 +74,7 @@ function Shop() {
   const [offerMode, setOfferMode] = useState(false);
   const [offerAmount, setOfferAmount] = useState("");
   const [zoomed, setZoomed] = useState(false);
+  const [showSold, setShowSold] = useState(true);
 
   useEffect(() => {
     setClub(searchClub && clubs.includes(searchClub) ? searchClub : "All");
@@ -97,6 +98,7 @@ function Shop() {
   const shown = useMemo(() => {
     const query = search.trim().toLowerCase();
     const filtered = listings.filter((l) => {
+      if (!showSold && l.sold) return false;
       const matchesClub = club === "All" || l.club === club;
       const matchesCategory = category === "All" || l.category === category;
       const matchesSearch =
@@ -109,7 +111,7 @@ function Shop() {
     if (sort === "price-asc") return [...filtered].sort((a, b) => a.price - b.price);
     if (sort === "price-desc") return [...filtered].sort((a, b) => b.price - a.price);
     return filtered;
-  }, [search, club, category, sort]);
+  }, [search, club, category, sort, showSold]);
 
   const relatedItems = useMemo(() => {
     if (!selected) return [];
@@ -370,26 +372,65 @@ function Shop() {
               <div className="flex items-baseline justify-between border-b border-border/40 pb-5">
                 <div>
                   <span className="block text-[0.7rem] font-bold tracking-wider text-muted-foreground uppercase">
-                    Guaranteed Value
+                    {selected.sold ? "Historical Sale Value" : "Guaranteed Value"}
                   </span>
-                  <span className="font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+                  <span
+                    className={cn(
+                      "font-display text-4xl font-extrabold tracking-tight sm:text-5xl",
+                      selected.sold ? "text-muted-foreground line-through" : "text-foreground"
+                    )}
+                  >
                     {formatPrice(selected.price, currency)}
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                    <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
-                    Vault Available
-                  </span>
-                  <span className="mt-0.5 block text-[0.68rem] text-muted-foreground">
-                    Ready for immediate dispatch
-                  </span>
+                  {selected.sold ? (
+                    <>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+                        <span className="size-2 rounded-full bg-stone-400" />
+                        Sold Archive
+                      </span>
+                      <span className="mt-0.5 block text-[0.68rem] text-muted-foreground">
+                        Placed with a collector
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
+                        Vault Available
+                      </span>
+                      <span className="mt-0.5 block text-[0.68rem] text-muted-foreground">
+                        Ready for immediate dispatch
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
 
               {/* Action Buttons */}
               <div className="mt-6 space-y-3">
-                {!offerMode ? (
+                {selected.sold ? (
+                  <>
+                    <Link
+                      to="/contact"
+                      search={{
+                        subject: `Sourcing Request similar to: ${selected.title} (${selected.reference})`,
+                      }}
+                      className="flex w-full items-center justify-center rounded-xl bg-primary px-6 py-3.5 text-xs font-bold tracking-wider text-primary-foreground uppercase shadow-md transition-all hover:opacity-90"
+                    >
+                      Request Similar Piece
+                    </Link>
+                    <a
+                      href={getWhatsAppUrl(selected, undefined, currency)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-6 py-3 text-xs font-bold text-primary transition-colors hover:bg-primary/20"
+                    >
+                      <span>💬</span> Ask Concierge to Source Similar
+                    </a>
+                  </>
+                ) : !offerMode ? (
                   <>
                     <a
                       href={`/contact?subject=${encodeURIComponent(`Acquisition Enquiry: ${selected.title} (${selected.reference})`)}`}
@@ -657,15 +698,24 @@ function Shop() {
         <p className="text-xs font-bold tracking-wider text-muted-foreground uppercase" aria-live="polite">
           Showing {shown.length} of {listings.length} authenticated items
         </p>
-        {hasFilters && (
+        <div className="flex items-center gap-4">
           <button
             type="button"
-            onClick={clearFilters}
-            className="text-xs font-bold text-primary hover:underline"
+            onClick={() => setShowSold((s) => !s)}
+            className="text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
           >
-            Reset all filters
+            {showSold ? "Hide sold archive" : "Show sold archive"}
           </button>
-        )}
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-xs font-bold text-primary hover:underline"
+            >
+              Reset all filters
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Grid */}
@@ -678,16 +728,29 @@ function Shop() {
       ) : (
         <div className="mt-12 rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center">
           <h2 className="text-2xl font-bold">No pieces match your search</h2>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-            Try adjusting your club, category, or search keywords.
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+            Looking for a specific player, match-worn shirt, or fight glove? Our London acquisitions desk sources pieces on request.
           </p>
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="mt-6 rounded-full bg-primary px-6 py-2.5 text-xs font-bold tracking-wider text-primary-foreground uppercase transition-opacity hover:opacity-90"
-          >
-            Reset Filters
-          </button>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/contact"
+              search={{
+                subject: `Sourcing Request: ${
+                  search.trim() || [club !== "All" ? club : "", category !== "All" ? category : ""].filter(Boolean).join(" ") || "Custom Piece"
+                }`,
+              }}
+              className="rounded-full bg-primary px-6 py-2.5 text-xs font-bold tracking-wider text-primary-foreground uppercase transition-opacity hover:opacity-90"
+            >
+              Request Us to Source It
+            </Link>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="rounded-full border border-border bg-card px-6 py-2.5 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:bg-secondary"
+            >
+              Reset Filters
+            </button>
+          </div>
         </div>
       )}
     </section>

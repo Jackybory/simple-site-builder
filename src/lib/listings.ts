@@ -29,6 +29,7 @@ export type Listing = {
   reference: string;
   tag?: string;
   coa?: string;
+  sold?: boolean;
 };
 
 // SAMPLE DATA ONLY. Replace titles, prices (in GBP), photos and provenance with real stock.
@@ -217,7 +218,57 @@ export const listings: Listing[] = [
     tag: "Match Ball",
     coa: "Premier League Official Match-Style Ball Authentication",
   },
+  {
+    id: "man-utd-champions-archive-shirt",
+    title: "Manchester United title-winning squad shirt, framed",
+    club: "Manchester United",
+    category: "Shirt",
+    detail: "Archive piece · multiple signatures · framed",
+    description:
+      "A Manchester United home shirt signed by members of the title-winning squad and mounted in a museum-grade frame. Previously placed with a private collector.",
+    price: 1650,
+    image: manUtdSquadShirt,
+    condition: "Framed; archival condition",
+    authentication: authText,
+    provenance: "Placed with a private London collector",
+    shipping: shipText,
+    reference: "LL-1998",
+    tag: "Archive",
+    coa: "Legacy Locker Provenance Registry #LL-1998",
+    sold: true,
+  },
+  {
+    id: "premier-league-archive-match-ball",
+    title: "Premier League 2022-23 match ball, squad-signed",
+    club: "Premier League",
+    category: "Football",
+    detail: "Archive piece · multiple signatures · stand",
+    description:
+      "An official Premier League match ball bearing multiple first-team signatures on a clear acrylic stand. Previously acquired from the vault.",
+    price: 690,
+    image: premierLeagueBall,
+    condition: "Display-ready; archival condition",
+    authentication: authText,
+    provenance: "Placed with a private collector",
+    shipping: shipText,
+    reference: "LL-1999",
+    tag: "Archive",
+    coa: "Legacy Locker Provenance Registry #LL-1999",
+    sold: true,
+  },
 ];
+
+export const findCertificate = (query: string): Listing | null => {
+  const normalized = query.trim().toLowerCase().replace(/^#/, "");
+  if (!normalized) return null;
+  return (
+    listings.find((item) => {
+      const ref = item.reference.toLowerCase();
+      const coa = (item.coa ?? "").toLowerCase();
+      return ref === normalized || (normalized.length >= 4 && coa.includes(normalized));
+    }) ?? null
+  );
+};
 
 export type Currency = "GBP" | "USD" | "EUR";
 
