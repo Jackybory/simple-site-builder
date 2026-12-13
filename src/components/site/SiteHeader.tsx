@@ -14,7 +14,6 @@ const categoryNav = [
   { label: "Liverpool", to: "/shop" as const, search: { club: "Liverpool" } },
   { label: "Arsenal", to: "/shop" as const, search: { club: "Arsenal" } },
   { label: "Man City", to: "/shop" as const, search: { club: "Manchester City" } },
-  { label: "Verify COA", to: "/about" as const, search: undefined },
 ] as const;
 
 export function SiteHeader() {

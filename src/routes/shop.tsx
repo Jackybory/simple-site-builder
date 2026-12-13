@@ -485,20 +485,12 @@ function Shop() {
               </ul>
             </div>
 
-            {/* Verify COA Box */}
-            <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-card p-4 text-xs">
-              <div>
-                <p className="font-bold text-foreground">Certificate Registry</p>
-                <p className="mt-0.5 text-muted-foreground">
-                  {selected.coa || selected.authentication}
-                </p>
-              </div>
-              <Link
-                to="/about"
-                className="shrink-0 rounded border border-border bg-secondary px-3 py-1.5 font-bold text-foreground uppercase hover:border-primary hover:text-primary"
-              >
-                Verify COA
-              </Link>
+            {/* Certificate Info Box */}
+            <div className="rounded-lg border border-border bg-card p-4 text-xs">
+              <p className="font-bold text-foreground">Certificate of Authenticity</p>
+              <p className="mt-0.5 text-muted-foreground">
+                {selected.coa || selected.authentication}
+              </p>
             </div>
           </div>
         </div>
