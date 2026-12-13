@@ -1,8 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ListingCard } from "@/components/site/ListingCard";
-import { CURRENCY_SYMBOLS, listings, formatPrice, type Currency } from "@/lib/listings";
-import { useCurrency } from "@/lib/use-currency";
+import { listings, formatPrice } from "@/lib/listings";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -36,12 +35,8 @@ export const Route = createFileRoute("/shop")({
     }
     return {
       meta: [
-        { title: `Shop Memorabilia — ${site.name}` },
-        { name: "description", content: "Browse signed Premier League shirts, footballs, trading cards and more." },
-        { property: "og:title", content: `Shop Memorabilia — ${site.name}` },
-        { property: "og:description", content: "Browse signed Premier League shirts, footballs, trading cards and more." },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary" },
+        { title: `Shop Signed Shirts & Memorabilia — ${site.name}` },
+        { name: "description", content: "Browse authenticated signed Premier League shirts, match balls and trading cards." },
       ],
     };
   },
@@ -50,7 +45,6 @@ export const Route = createFileRoute("/shop")({
 
 const clubs = ["All", ...Array.from(new Set(listings.map((item) => item.club)))];
 const categories = ["All", ...Array.from(new Set(listings.map((item) => item.category)))];
-const currencies: Currency[] = ["GBP", "USD", "EUR"];
 
 const sortOptions = [
   { value: "featured", label: "Featured" },
@@ -69,12 +63,10 @@ function Shop() {
     searchCategory && categories.includes(searchCategory) ? searchCategory : "All"
   );
   const [sort, setSort] = useState<SortOption>("featured");
-  const [currency, setCurrency] = useCurrency();
   const [offerMode, setOfferMode] = useState(false);
   const [offerAmount, setOfferAmount] = useState("");
   const [offerSubmitted, setOfferSubmitted] = useState(false);
   const [zoomed, setZoomed] = useState(false);
-  const [showSold, setShowSold] = useState(true);
 
   useEffect(() => {
     setSearch(searchQ ?? "");
@@ -87,6 +79,13 @@ function Shop() {
   useEffect(() => {
     setCategory(searchCategory && categories.includes(searchCategory) ? searchCategory : "All");
   }, [searchCategory]);
+
+  useEffect(() => {
+    setOfferMode(false);
+    setOfferSubmitted(false);
+    setOfferAmount("");
+    setZoomed(false);
+  }, [selectedId]);
 
   useEffect(() => {
     if (!zoomed) return;
@@ -102,7 +101,6 @@ function Shop() {
   const shown = useMemo(() => {
     const query = search.trim().toLowerCase();
     const filtered = listings.filter((l) => {
-      if (!showSold && l.sold) return false;
       const matchesClub = club === "All" || l.club === club;
       const matchesCategory = category === "All" || l.category === category;
       const matchesSearch =
@@ -115,38 +113,31 @@ function Shop() {
     if (sort === "price-asc") return [...filtered].sort((a, b) => a.price - b.price);
     if (sort === "price-desc") return [...filtered].sort((a, b) => b.price - a.price);
     return filtered;
-  }, [search, club, category, sort, showSold]);
+  }, [search, club, category, sort]);
 
   const relatedItems = useMemo(() => {
     if (!selected) return [];
     const sameClub = listings.filter((l) => l.id !== selected.id && l.club === selected.club);
-    const sameCat = listings.filter((l) => l.id !== selected.id && l.club !== selected.club && l.category === selected.category);
-    const others = listings.filter((l) => l.id !== selected.id && l.club !== selected.club && l.category !== selected.category);
-    return [...sameClub, ...sameCat, ...others].slice(0, 4);
+    const others = listings.filter((l) => l.id !== selected.id && l.club !== selected.club);
+    return [...sameClub, ...others].slice(0, 4);
   }, [selected]);
 
-  const hasFilters =
-    search.trim().length > 0 || club !== "All" || category !== "All" || sort !== "featured" || currency !== "GBP";
+  const hasFilters = search.trim().length > 0 || club !== "All" || category !== "All" || sort !== "featured";
 
   const clearFilters = () => {
     setSearch("");
     setClub("All");
     setCategory("All");
     setSort("featured");
-    setCurrency("GBP");
     navigate({ search: {} });
   };
 
   const closeDetail = () => {
-    setOfferMode(false);
-    setOfferSubmitted(false);
-    setOfferAmount("");
-    setZoomed(false);
     navigate({ search: {} });
   };
 
   /* -------------------------------------------------------------
-     CLASSIC FOOTBALL SHIRTS STYLE PRODUCT DETAIL PAGE
+     PRODUCT DETAIL PAGE (Classic Football Shirts Retail Layout)
      ------------------------------------------------------------- */
   if (selected) {
     return (
@@ -189,15 +180,11 @@ function Shop() {
           <div className="space-y-6 lg:col-span-7">
             <div className="relative overflow-hidden rounded-lg border border-border bg-secondary/40 p-4 sm:p-8">
               <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1.5">
-                {selected.sold ? (
-                  <span className="rounded bg-stone-900 px-2.5 py-1 text-[0.68rem] font-bold tracking-wider text-white uppercase">
-                    Sold Archive
-                  </span>
-                ) : selected.tag ? (
+                {selected.tag && (
                   <span className="rounded bg-primary px-2.5 py-1 text-[0.68rem] font-bold tracking-wider text-primary-foreground uppercase">
                     {selected.tag}
                   </span>
-                ) : null}
+                )}
                 <span className="rounded border border-border bg-card/95 px-2.5 py-1 text-[0.68rem] font-bold text-foreground">
                   100% Authentic
                 </span>
@@ -269,16 +256,14 @@ function Shop() {
                 </div>
                 <div className="flex justify-between gap-4 py-2.5">
                   <dt className="font-bold text-muted-foreground">Authentication (COA)</dt>
-                  <dd className="text-right font-semibold text-foreground">
-                    {selected.coa || selected.authentication}
-                  </dd>
+                  <dd className="text-right font-semibold text-foreground">{selected.authentication}</dd>
                 </div>
                 <div className="flex justify-between gap-4 py-2.5">
                   <dt className="font-bold text-muted-foreground">Display & Mounting</dt>
                   <dd className="text-right font-semibold text-foreground">
-                    {selected.category === "Football"
+                    {selected.category === "Match Ball"
                       ? "Acrylic display case with engraved plaque"
-                      : selected.category === "Shirt"
+                      : selected.category === "Signed Shirt"
                       ? "Framed with UV-protective glazing"
                       : "Beckett Gem Mint 10 protective slab"}
                   </dd>
@@ -306,15 +291,9 @@ function Shop() {
                 >
                   {selected.club}
                 </Link>
-                {selected.sold ? (
-                  <span className="rounded bg-stone-200 px-2 py-0.5 text-[0.68rem] font-bold text-stone-700 uppercase">
-                    Sold
-                  </span>
-                ) : (
-                  <span className="rounded bg-emerald-100 px-2 py-0.5 text-[0.68rem] font-bold text-emerald-800 uppercase">
-                    In Stock
-                  </span>
-                )}
+                <span className="rounded bg-emerald-100 px-2 py-0.5 text-[0.68rem] font-bold text-emerald-800 uppercase">
+                  In Stock
+                </span>
               </div>
 
               <h1 className="mt-2 font-sans text-2xl font-extrabold leading-tight tracking-tight text-foreground normal-case sm:text-3xl">
@@ -322,94 +301,45 @@ function Shop() {
               </h1>
               <p className="mt-1.5 text-xs font-medium text-muted-foreground">{selected.detail}</p>
 
-              {/* Price & Currency */}
-              <div className="mt-5 flex flex-wrap items-baseline justify-between gap-3 border-y border-border py-4">
-                <div>
-                  <span
-                    className={cn(
-                      "font-display text-4xl font-extrabold tracking-tight",
-                      selected.sold ? "text-muted-foreground line-through" : "text-foreground"
-                    )}
-                  >
-                    {formatPrice(selected.price, currency)}
-                  </span>
-                  <span className="mt-0.5 block text-[0.7rem] text-muted-foreground">
-                    {selected.sold ? "Historical archive price" : "Includes COA & insured delivery"}
-                  </span>
-                </div>
-
-                <div className="flex items-center rounded border border-border bg-secondary/50 p-0.5 text-[0.7rem] font-bold">
-                  {currencies.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setCurrency(c)}
-                      className={cn(
-                        "rounded px-2 py-1 transition-colors",
-                        currency === c ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-                      )}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
+              {/* Price */}
+              <div className="mt-5 border-y border-border py-4">
+                <span className="font-display text-4xl font-extrabold tracking-tight text-foreground">
+                  {formatPrice(selected.price)}
+                </span>
+                <span className="mt-0.5 block text-[0.7rem] text-muted-foreground">
+                  Includes Certificate of Authenticity & insured delivery
+                </span>
               </div>
 
               {/* Retail Actions */}
               <div className="mt-5 space-y-2.5">
-                {selected.sold ? (
+                {!offerMode ? (
                   <>
                     <Link
                       to="/contact"
                       search={{
-                        subject: `Sourcing Request similar to: ${selected.title} (${selected.reference})`,
-                      }}
-                      className="flex w-full items-center justify-center rounded-md bg-primary px-5 py-3.5 text-xs font-bold tracking-wider text-primary-foreground uppercase transition-opacity hover:opacity-90"
-                    >
-                      Request Similar Piece
-                    </Link>
-                    <button
-                      type="button"
-                      className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-secondary px-5 py-3 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:bg-secondary/70"
-                    >
-                      Ask Concierge on WhatsApp
-                    </button>
-                  </>
-                ) : !offerMode ? (
-                  <>
-                    <Link
-                      to="/contact"
-                      search={{
-                        subject: `Acquisition Enquiry: ${selected.title} (${selected.reference})`,
+                        subject: `Enquiry: ${selected.title} (${selected.reference})`,
                       }}
                       className="flex w-full items-center justify-center rounded-md bg-primary px-5 py-3.5 text-xs font-bold tracking-wider text-primary-foreground uppercase transition-opacity hover:opacity-90"
                     >
                       Enquire / Reserve Item
                     </Link>
 
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => setOfferMode(true)}
-                        className="rounded-md border border-border bg-secondary px-4 py-2.5 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:bg-secondary/70"
-                      >
-                        Make an Offer
-                      </button>
-                      <button
-                        type="button"
-                        className="flex items-center justify-center rounded-md border border-primary/30 bg-primary/10 px-4 py-2.5 text-xs font-bold tracking-wider text-primary uppercase transition-colors hover:bg-primary/20"
-                      >
-                        WhatsApp
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setOfferMode(true)}
+                      className="flex w-full items-center justify-center rounded-md border border-border bg-secondary px-4 py-2.5 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:bg-secondary/70"
+                    >
+                      Make an Offer
+                    </button>
                   </>
                 ) : offerSubmitted ? (
                   <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-4">
-                    <p className="text-xs font-bold tracking-wider text-emerald-700 uppercase dark:text-emerald-400">
+                    <p className="text-xs font-bold tracking-wider text-emerald-700 uppercase">
                       ✓ Offer submitted
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Your offer of {CURRENCY_SYMBOLS[currency]}{parseFloat(offerAmount).toLocaleString()} for {selected.reference} has been received.
+                      Your offer of £{parseFloat(offerAmount).toLocaleString()} for {selected.reference} has been submitted.
                     </p>
                     <button
                       type="button"
@@ -433,7 +363,7 @@ function Shop() {
                   >
                     <div className="flex items-center justify-between">
                       <p className="text-xs font-bold tracking-wider text-foreground uppercase">
-                        Submit Offer ({currency})
+                        Submit Offer (GBP)
                       </p>
                       <button
                         type="button"
@@ -450,7 +380,7 @@ function Shop() {
                         required
                         value={offerAmount}
                         onChange={(e) => setOfferAmount(e.target.value)}
-                        placeholder={`Amount in ${currency}...`}
+                        placeholder="Amount in £..."
                         className="w-full rounded border border-input bg-card px-3 py-2 text-sm outline-none focus:border-primary"
                       />
                       <button
@@ -484,14 +414,6 @@ function Shop() {
                 </li>
               </ul>
             </div>
-
-            {/* Certificate Info Box */}
-            <div className="rounded-lg border border-border bg-card p-4 text-xs">
-              <p className="font-bold text-foreground">Certificate of Authenticity</p>
-              <p className="mt-0.5 text-muted-foreground">
-                {selected.coa || selected.authentication}
-              </p>
-            </div>
           </div>
         </div>
 
@@ -500,7 +422,7 @@ function Shop() {
           <section className="mt-14 border-t border-border pt-10">
             <div className="mb-6 flex items-center justify-between gap-4">
               <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                Customers Also Viewed
+                More Signed Memorabilia
               </h2>
               <button
                 type="button"
@@ -513,7 +435,7 @@ function Shop() {
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {relatedItems.map((item) => (
-                <ListingCard key={item.id} item={item} currency={currency} />
+                <ListingCard key={item.id} item={item} />
               ))}
             </div>
           </section>
@@ -523,11 +445,10 @@ function Shop() {
   }
 
   /* -------------------------------------------------------------
-     DEFAULT CATALOG VIEW (CFS-style sidebar + retail grid)
+     CATALOG VIEW (Classic Football Shirts Left Sidebar + Grid)
      ------------------------------------------------------------- */
   return (
     <section className="mx-auto max-w-7xl px-4 pt-8 pb-20 sm:px-6 md:pt-12">
-      {/* Top Title & Sort Bar */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div>
           <p className="text-xs font-bold tracking-wider text-primary uppercase">
@@ -541,43 +462,22 @@ function Shop() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortOption)}
-            aria-label="Sort products"
-            className="rounded-md border border-input bg-card px-3 py-2 text-xs font-semibold outline-none focus:border-primary"
-          >
-            {sortOptions.map((o) => (
-              <option key={o.value} value={o.value}>
-                Sort: {o.label}
-              </option>
-            ))}
-          </select>
-
-          <div className="flex items-center rounded-md border border-border bg-card p-0.5 text-xs font-bold">
-            {currencies.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setCurrency(c)}
-                className={cn(
-                  "rounded px-2.5 py-1 transition-colors",
-                  currency === c
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-        </div>
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as SortOption)}
+          aria-label="Sort products"
+          className="rounded-md border border-input bg-card px-3 py-2 text-xs font-semibold outline-none focus:border-primary"
+        >
+          {sortOptions.map((o) => (
+            <option key={o.value} value={o.value}>
+              Sort: {o.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Main 2-Column Storefront: Left Faceted Sidebar + Right Product Grid */}
       <div className="mt-6 grid gap-8 lg:grid-cols-[240px_1fr]">
-        {/* Left Sidebar Filters */}
         <aside className="space-y-6 lg:border-r lg:border-border lg:pr-6">
           <div>
             <label className="block">
@@ -594,7 +494,6 @@ function Shop() {
             </label>
           </div>
 
-          {/* Category Filter */}
           <div>
             <h2 className="font-sans text-xs font-bold tracking-wider text-foreground uppercase">
               Category
@@ -619,7 +518,6 @@ function Shop() {
             </div>
           </div>
 
-          {/* Club Filter */}
           <div>
             <h2 className="font-sans text-xs font-bold tracking-wider text-foreground uppercase">
               Club / Team
@@ -644,42 +542,31 @@ function Shop() {
             </div>
           </div>
 
-          {/* Availability */}
-          <div className="border-t border-border pt-4">
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-foreground">
-              <input
-                type="checkbox"
-                checked={showSold}
-                onChange={(e) => setShowSold(e.target.checked)}
-                className="accent-primary"
-              />
-              Include Sold Archive
-            </label>
-            {hasFilters && (
+          {hasFilters && (
+            <div className="border-t border-border pt-4">
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-3 text-xs font-bold text-primary hover:underline"
+                className="text-xs font-bold text-primary hover:underline"
               >
                 Reset all filters
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </aside>
 
-        {/* Right Product Grid */}
         <div>
           {shown.length > 0 ? (
             <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
               {shown.map((l) => (
-                <ListingCard key={l.id} item={l} currency={currency} />
+                <ListingCard key={l.id} item={l} />
               ))}
             </div>
           ) : (
             <div className="rounded-lg border border-dashed border-border bg-card p-12 text-center">
               <h2 className="text-2xl font-bold">No pieces match your search</h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-                Looking for a specific player or match-worn shirt? Our London acquisitions desk sources pieces on request.
+                Looking for a specific signed shirt or player? Get in touch and we can source it for you.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link

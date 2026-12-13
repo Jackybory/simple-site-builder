@@ -91,13 +91,10 @@ function Contact() {
                 Thanks, {form.name.split(" ")[0]}. Choose how you'd like to send your enquiry to {site.name}:
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Button type="button" variant="hero" size="lg">
-                  Send via WhatsApp
-                </Button>
-                <Button asChild variant="outline" size="lg">
+                <Button asChild variant="hero" size="lg">
                   <a href={mailto}>Send by email</a>
                 </Button>
-                <Button type="button" variant="ghost" size="lg" onClick={() => setReady(false)}>
+                <Button type="button" variant="outline" size="lg" onClick={() => setReady(false)}>
                   Edit enquiry
                 </Button>
               </div>

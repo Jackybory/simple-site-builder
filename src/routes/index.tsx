@@ -2,16 +2,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { ListingCard } from "@/components/site/ListingCard";
 import { listings } from "@/lib/listings";
-import { useCurrency } from "@/lib/use-currency";
 import { site } from "@/lib/site";
 import heroImage from "@/assets/memorabilia-hero.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: `${site.name} — Classic Football Memorabilia & Signed Shirts` },
+      { title: `${site.name} — Signed Football Shirts & Sports Memorabilia` },
       { name: "description", content: site.description },
-      { property: "og:title", content: `${site.name} — Classic Football Memorabilia & Signed Shirts` },
+      { property: "og:title", content: `${site.name} — Signed Football Shirts & Sports Memorabilia` },
       { property: "og:description", content: site.description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -29,76 +28,52 @@ const clubTiles = [
   { name: "Tottenham Hotspur", abbr: "THFC", badge: "bg-slate-800 text-white" },
 ];
 
-const categoryTiles = [
-  {
-    title: "Signed & Match-Worn Shirts",
-    subtitle: "Framed museum-grade Premier League jerseys",
-    category: "Shirt",
-    accent: "from-red-950 via-red-900/90 to-red-800/80",
-  },
-  {
-    title: "Squad-Signed Match Balls",
-    subtitle: "Cased & acrylic-mounted official footballs",
-    category: "Football",
-    accent: "from-stone-950 via-stone-900/90 to-red-950/80",
-  },
-  {
-    title: "Beckett Graded Cards",
-    subtitle: "Tamper-proof slabs with verified autographs",
-    category: "Trading card",
-    accent: "from-neutral-950 via-red-950/90 to-stone-900/80",
-  },
-];
-
 const guarantees = [
-  { title: "100% Authentic", detail: "Lifetime money-back authenticity guarantee on every piece." },
-  { title: "COA Included", detail: "Official Certificate of Authenticity & signing provenance." },
-  { title: "Insured Delivery", detail: "Tracked courier shipping up to £50,000 worldwide." },
-  { title: "Sell / Consign", detail: "Instant valuations for genuine match-worn & signed kit." },
+  { title: "100% Authentic", detail: "Lifetime money-back authenticity guarantee on every signed shirt and item." },
+  { title: "COA Included", detail: "Every piece ships with its official Certificate of Authenticity." },
+  { title: "Insured Delivery", detail: "Tracked courier shipping up to £50,000 across the UK & worldwide." },
+  { title: "Sell Your Shirt", detail: "Fast valuations for genuine match-worn and signed football shirts." },
 ];
 
 function Index() {
-  const [currency] = useCurrency();
-  const available = listings.filter((item) => !item.sold);
-
   return (
     <>
-      {/* Classic Storefront Hero Banner */}
+      {/* Hero Banner */}
       <section className="relative overflow-hidden bg-field text-field-foreground">
         <img
           src={heroImage}
-          alt="Three spotlight-lit framed classic football shirts on a crimson gallery wall"
+          alt="Three spotlight-lit framed Premier League football shirts on a crimson gallery wall"
           className="absolute inset-0 size-full object-cover object-center opacity-95"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-field/90 via-field/45 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-field/90 via-field/50 to-transparent" />
 
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24">
           <div className="max-w-xl animate-rise">
             <span className="inline-block rounded bg-primary px-2.5 py-1 text-[0.7rem] font-bold tracking-wider text-primary-foreground uppercase">
-              Premier League Memorabilia Store
+              Authenticated Football Memorabilia
             </span>
 
             <h1 className="mt-4 text-5xl font-extrabold tracking-tight sm:text-6xl md:text-7xl">
-              Authentic Signed Shirts & Match Memorabilia.
+              Signed Football Shirts & Match Memorabilia.
             </h1>
 
             <p className="mt-4 text-sm leading-relaxed text-field-foreground/85 sm:text-base">
-              {site.description} Browse framed match-worn shirts, squad-signed footballs, and graded cards ready for dispatch.
+              Framed match-worn and hand-signed Premier League shirts, cased match balls, and graded cards — every item authenticated and ready to ship.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild variant="hero" size="xl" className="rounded-md">
-                <Link to="/shop">Shop All Stock</Link>
+                <Link to="/shop">Shop All Signed Shirts</Link>
               </Button>
               <Button asChild variant="field" size="xl" className="rounded-md">
-                <Link to="/contact">Sell Your Items</Link>
+                <Link to="/contact">Sell With Us</Link>
               </Button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Shop by Club Strip (CFS Style) */}
+      {/* Shop by Club Strip */}
       <section className="border-b border-border bg-card py-6" aria-label="Shop by Club">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex items-center justify-between">
@@ -106,7 +81,7 @@ function Index() {
               Shop by Club
             </h2>
             <Link to="/shop" className="text-xs font-bold text-primary uppercase hover:underline">
-              View All Clubs →
+              View All Stock →
             </Link>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -131,56 +106,28 @@ function Index() {
         </div>
       </section>
 
-      {/* Latest Drops / Available Stock */}
+      {/* Featured Collection (All 8 Products) */}
       <section className="mx-auto mt-12 max-w-7xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
           <div>
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Latest Drops & Featured Stock
+              Featured Signed Shirts & Memorabilia
             </h2>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              In-stock, authenticated Premier League memorabilia ready for worldwide dispatch.
+              In-stock, authenticated pieces ready for insured UK & worldwide dispatch.
             </p>
           </div>
           <Link
             to="/shop"
             className="rounded-md bg-secondary px-4 py-2 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:bg-primary hover:text-primary-foreground"
           >
-            Shop All {available.length} Items →
+            Browse All {listings.length} Items →
           </Link>
         </div>
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {available.slice(0, 8).map((item) => (
-            <ListingCard key={item.id} item={item} currency={currency} />
-          ))}
-        </div>
-      </section>
-
-      {/* Shop by Category Promo Banners */}
-      <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6">
-        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-          Browse by Category
-        </h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          {categoryTiles.map((cat) => (
-            <Link
-              key={cat.category}
-              to="/shop"
-              search={{ category: cat.category }}
-              className={`group relative overflow-hidden rounded-lg bg-gradient-to-br ${cat.accent} p-7 text-white shadow-sm transition-transform hover:-translate-y-0.5`}
-            >
-              <span className="text-[0.68rem] font-bold tracking-widest text-accent uppercase">
-                Collection
-              </span>
-              <h3 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white">
-                {cat.title}
-              </h3>
-              <p className="mt-1.5 text-xs text-white/75">{cat.subtitle}</p>
-              <span className="mt-5 inline-block text-xs font-bold tracking-wider text-accent uppercase group-hover:underline">
-                Shop Now →
-              </span>
-            </Link>
+          {listings.map((item) => (
+            <ListingCard key={item.id} item={item} />
           ))}
         </div>
       </section>
